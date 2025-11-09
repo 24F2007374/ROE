@@ -1,0 +1,50 @@
+name: Matrix Build (602af33)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }} | node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [16, 18, 20]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # Required identifier
+      - name: matrix-602af33
+        run: |
+          echo "Building on ${{ matrix.os }} with Node ${{ matrix.node }}"
+
+      - name: Generate build artifact
+        shell: bash
+        run: |
+          mkdir -p dist
+          {
+            echo "Build output"
+            echo "Transaction: 602af33"
+            echo "OS: ${{ matrix.os }}"
+            echo "Node: ${{ matrix.node }}"
+            echo "Timestamp: $(date +'%Y-%m-%dT%H:%M:%S%z')"
+          } > "dist/output-${{ matrix.os }}-node${{ matrix.node }}.txt"
+          # Ensure non-empty
+          test -s "dist/output-${{ matrix.os }}-node${{ matrix.node }}.txt"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-602af33-${{ matrix.os }}-node${{ matrix.node }}
+          path: dist/output-${{ matrix.os }}-node${{ matrix.node }}.txt
+
